@@ -164,13 +164,17 @@ Representative optimization trajectories (boundary objective and CNN margin-viol
 
 Given a convolutional backbone $\phi_\omega$ producing $\ell_2$-normalized features $z_i = \phi_\omega(x_i)$, DLM-SVDD alternates:
 
-1. **Boundary update (α-step).** With features fixed, solve the large-margin ℓₚ-SVDD dual
-   $$\min_{\boldsymbol\alpha \in \mathcal D} \; \bar c_1\|\boldsymbol\alpha\odot(\mathbf 1+\mathbf t)\|_q^q + \bar c_2\|\boldsymbol\alpha\odot(\mathbf 1-\mathbf t)\|_q^q + (\boldsymbol\alpha\odot\mathbf t)^\top \mathbf K_\omega (\boldsymbol\alpha\odot\mathbf t)$$
-   via Frank–Wolfe, recovering the center, radius, and margin.
+1. **Boundary update (α-step).** With features fixed, solve the large-margin ℓₚ-SVDD dual via Frank–Wolfe, recovering the center, radius, and margin:
 
-2. **Network update (ω-step).** With the boundary fixed, minimize the smooth softplus margin-violation loss
-   $$\mathcal L_\omega = \frac{1}{|I_N|}\sum_{i\in I_N}\psi(f_\omega(x_i)-b_N) + \frac{1}{|I_A|}\sum_{l\in I_A}\psi(b_A-f_\omega(x_l))$$
-   by gradient descent, where $\psi(u)=\log(1+e^u)$ and $b_N, b_A$ are the boundary's inner/outer margins.
+$$
+\min_{\boldsymbol\alpha \in \mathcal D} \; \bar c_1\|\boldsymbol\alpha\odot(\mathbf 1+\mathbf t)\|_q^q + \bar c_2\|\boldsymbol\alpha\odot(\mathbf 1-\mathbf t)\|_q^q + (\boldsymbol\alpha\odot\mathbf t)^\top \mathbf K_\omega (\boldsymbol\alpha\odot\mathbf t)
+$$
+
+2. **Network update (ω-step).** With the boundary fixed, minimize the smooth softplus margin-violation loss by gradient descent, where $\psi(u)=\log(1+e^u)$ and $b_N, b_A$ are the boundary's inner/outer margins:
+
+$$
+\mathcal L_\omega = \frac{1}{|I_N|}\sum_{i\in I_N}\psi(f_\omega(x_i)-b_N) + \frac{1}{|I_A|}\sum_{l\in I_A}\psi(b_A-f_\omega(x_l))
+$$
 
 Convergence guarantees for both blocks (Frank–Wolfe $O(1/\tau)$ rate; gradient-descent descent lemma; blockwise stationarity of the alternating scheme) are given in Section III-G of the paper.
 
